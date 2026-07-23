@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر من</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1512">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0e1512;
+    --bg-panel:#141d18;
+    --bg-card:#1a251e;
+    --bg-card-hover:#20301F;
+    --line:#2a3a2f;
+    --gold:#c9a13b;
+    --gold-soft:#8c7534;
+    --teal:#4b9a8c;
+    --teal-soft:#356b62;
+    --text-primary:#ecefe6;
+    --text-muted:#8fa090;
+    --text-faint:#5d6e60;
+    --danger:#c0574c;
+    --danger-soft:#3a201d;
+    --warn:#c99a3b;
+    --warn-soft:#3a301c;
+    --ok:#4b9a72;
+    --ok-soft:#1c3a2a;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(75,154,140,0.08), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(201,161,59,0.06), transparent 45%),
+      var(--bg-deep);
+    color:var(--text-primary);
+    font-family:'Vazirmatn', sans-serif;
+    min-height:100vh;
+    direction:rtl;
+  }
+  .tile-divider{
+    height:6px;
+    background-image: repeating-linear-gradient(135deg, var(--gold-soft) 0 6px, transparent 6px 12px),
+                       repeating-linear-gradient(45deg, var(--teal-soft) 0 6px, transparent 6px 12px);
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    background-position: right, left;
+    opacity:0.6;
+  }
+  header{
+    padding:28px 20px 18px;
+    max-width:760px;
+    margin:0 auto;
+  }
+  header h1{
+    font-family:'Noto Naskh Arabic', serif;
+    font-size:28px;
+    font-weight:700;
+    margin:0 0 4px;
+    letter-spacing:0.5px;
+    background:linear-gradient(90deg, var(--gold), #e6c874 60%, var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    margin:0;
+    color:var(--text-muted);
+    font-size:13.5px;
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    max-width:760px;
+    margin:18px auto 0;
+    padding:0 20px;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:11px 8px;
+    border-radius:10px 10px 0 0;
+    background:var(--bg-panel);
+    color:var(--text-muted);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    border:1px solid var(--line);
+    border-bottom:none;
+    transition:all .15s ease;
+    user-select:none;
+    position:relative;
+  }
+  .tab .count{
+    display:inline-block;
+    margin-inline-start:5px;
+    font-size:11px;
+    color:var(--text-faint);
+  }
+  .tab.active{
+    background:var(--bg-card);
+    color:var(--gold);
+  }
+  .tab.active::after{
+    content:"";
+    position:absolute;
+    right:0; left:0; bottom:-1px;
+    height:2px;
+    background:linear-gradient(90deg, var(--teal), var(--gold));
+  }
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:0 20px 60px;
+  }
+  .panel{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:0 0 var(--radius) var(--radius);
+    padding:18px;
+    min-height:200px;
+  }
+  .section{display:none;}
+  .section.active{display:block;}
+
+  .toolbar{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  input[type=text], input[type=date], input[type=time], textarea, select{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    color:var(--text-primary);
+    border-radius:9px;
+    padding:10px 12px;
+    font-family:inherit;
+    font-size:14px;
+    outline:none;
+    width:100%;
+  }
+  input:focus, textarea:focus, select:focus{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(75,154,140,0.15);
+  }
+  textarea{resize:vertical; min-height:70px; line-height:1.7;}
+  .search-input{flex:1; min-width:140px;}
+  .btn{
+    border:none;
+    border-radius:9px;
+    padding:10px 16px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .1s ease, filter .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(90deg, var(--teal), var(--teal-soft));
+    color:#0e1512;
+  }
+  .btn-primary:hover{filter:brightness(1.12);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-muted);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{color:var(--text-primary); border-color:var(--teal);}
+  .btn-danger-ghost{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid var(--danger-soft);
+    padding:6px 10px;
+    font-size:12.5px;
+  }
+
+  .form-card{
+    background:var(--bg-panel);
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:16px;
+    display:none;
+    gap:10px;
+    flex-direction:column;
+  }
+  .form-card.open{display:flex;}
+  .form-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .form-row > *{flex:1; min-width:120px;}
+  .form-actions{display:flex; gap:8px; justify-content:flex-end;}
+
+  .list{display:flex; flex-direction:column; gap:10px;}
+  .card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:13px 14px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .card:hover{background:var(--bg-card-hover); border-color:var(--teal-soft);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .card-title{font-weight:700; font-size:15px; margin:0 0 4px;}
+  .card-body{color:var(--text-muted); font-size:13.5px; line-height:1.8; white-space:pre-wrap; word-break:break-word;}
+  .card-meta{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  .badge{
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:20px;
+    font-weight:600;
+  }
+  .badge-overdue{background:var(--danger-soft); color:#e8887c;}
+  .badge-today{background:var(--warn-soft); color:#e0b869;}
+  .badge-soon{background:var(--ok-soft); color:#7fc9a0;}
+  .badge-later{background:rgba(255,255,255,0.05); color:var(--text-faint);}
+  .badge-link{background:rgba(75,154,140,0.15); color:var(--teal);}
+  .badge-note{background:rgba(201,161,59,0.15); color:var(--gold);}
+
+  .task-check{
+    width:20px; height:20px;
+    border-radius:6px;
+    border:1.5px solid var(--teal-soft);
+    background:transparent;
+    cursor:pointer;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--teal);
+    font-size:13px;
+  }
+  .task-check.done{background:var(--teal); color:#0e1512; border-color:var(--teal);}
+  .task-row{display:flex; gap:10px; align-items:flex-start;}
+  .task-row .task-body{flex:1;}
+  .task-title.done{text-decoration:line-through; color:var(--text-faint);}
+
+  .empty{
+    text-align:center;
+    color:var(--text-faint);
+    padding:40px 10px;
+    font-size:14px;
+  }
+  .empty .big{font-size:30px; display:block; margin-bottom:8px;}
+
+  .icon-btn{
+    background:none; border:none; color:var(--text-faint);
+    cursor:pointer; font-size:16px; padding:4px 6px; border-radius:6px;
+  }
+  .icon-btn:hover{color:var(--danger); background:rgba(255,255,255,0.05);}
+
+  a.file-link{color:var(--teal); text-decoration:none; word-break:break-all;}
+  a.file-link:hover{text-decoration:underline;}
+
+  .status-msg{
+    text-align:center; font-size:12px; color:var(--text-faint); padding:8px;
+  }
+  ::selection{background:var(--gold-soft); color:#0e1512;}
+
+  @media (max-width:480px){
+    header h1{font-size:23px;}
+    .tab{font-size:12.5px; padding:10px 4px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>دفتر من</h1>
+  <p>یادداشت، تسک و فایل — با فایل پشتیبان همیشه همراه توست</p>
+  <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+    <button class="btn btn-primary" id="backup-download" style="font-size:13px; padding:8px 14px;">⬇ دانلود پشتیبان</button>
+    <button class="btn btn-ghost" id="backup-upload-btn" style="font-size:13px; padding:8px 14px;">⬆ بارگذاری پشتیبان</button>
+    <input type="file" id="backup-upload" accept="application/json" style="display:none;">
+  </div>
+</header>
+<div class="tile-divider"></div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="notes">یادداشت‌ها <span class="count" id="count-notes"></span></div>
+  <div class="tab" data-tab="tasks">تسک‌ها <span class="count" id="count-tasks"></span></div>
+  <div class="tab" data-tab="files">فایل‌ها <span class="count" id="count-files"></span></div>
+</div>
+
+<main>
+  <div class="panel">
+
+    <!-- NOTES -->
+    <section class="section active" id="section-notes">
+      <div class="toolbar">
+        <input type="text" class="search-input" id="notes-search" placeholder="جستجو در یادداشت‌ها...">
+        <button class="btn btn-primary" id="notes-add-toggle">+ یادداشت تازه</button>
+      </div>
+      <div class="form-card" id="notes-form">
+        <input type="text" id="note-title" placeholder="عنوان یادداشت">
+        <textarea id="note-body" placeholder="متن یادداشت را بنویس..."></textarea>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="notes-cancel">انصراف</button>
+          <button class="btn btn-primary" id="notes-save">ذخیره یادداشت</button>
+        </div>
+      </div>
+      <div class="list" id="notes-list"></div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="section" id="section-tasks">
+      <div class="toolbar">
+        <button class="btn btn-primary" id="tasks-add-toggle">+ تسک تازه با یادآوری</button>
+      </div>
+      <div class="form-card" id="tasks-form">
+        <input type="text" id="task-title" placeholder="عنوان تسک">
+        <div class="form-row">
+          <input type="date" id="task-date">
+          <input type="time" id="task-time">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="tasks-cancel">انصراف</button>
+          <button class="btn btn-primary" id="tasks-save">ذخیره تسک</button>
+        </div>
+      </div>
+      <div class="list" id="tasks-list"></div>
+    </section>
+
+    <!-- FILES -->
+    <section class="section" id="section-files">
+      <div class="toolbar">
+        <button class="btn btn-primary" id="files-add-toggle">+ افزودن فایل / لینک</button>
+      </div>
+      <div class="form-card" id="files-form">
+        <input type="text" id="file-title" placeholder="عنوان">
+        <select id="file-type">
+          <option value="link">لینک آنلاین (گوگل درایو، سایت و...)</option>
+          <option value="text">متن / یادداشت پیوست</option>
+        </select>
+        <textarea id="file-content" placeholder="لینک یا متن را اینجا وارد کن..."></textarea>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="files-cancel">انصراف</button>
+          <button class="btn btn-primary" id="files-save">ذخیره</button>
+        </div>
+      </div>
+      <div class="list" id="files-list"></div>
+    </section>
+
+    <div class="status-msg" id="status-msg"></div>
+  </div>
+</main>
+
+<script>
+const STORE_KEYS = { notes: 'daftar-notes', tasks: 'daftar-tasks', files: 'daftar-files' };
+let state = { notes: [], tasks: [], files: [] };
+let loaded = { notes: false, tasks: false, files: false };
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function setStatus(msg, isError){
+  const el = document.getElementById('status-msg');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--danger)' : 'var(--text-faint)';
+  if(msg) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, 2500);
+}
+
+async function loadAll(){
+  Object.keys(STORE_KEYS).forEach((kind)=>{
+    try{
+      const raw = localStorage.getItem(STORE_KEYS[kind]);
+      state[kind] = raw ? JSON.parse(raw) : [];
+    }catch(e){
+      state[kind] = [];
+    }
+    loaded[kind] = true;
+  });
+  renderAll();
+}
+
+async function persist(kind){
+  try{
+    localStorage.setItem(STORE_KEYS[kind], JSON.stringify(state[kind]));
+  }catch(e){
+    setStatus('حافظه مرورگر پر است یا در دسترس نیست', true);
+  }
+}
+
+// ---------- TABS ----------
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('section-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- NOTES ----------
+const notesForm = document.getElementById('notes-form');
+document.getElementById('notes-add-toggle').onclick = ()=> notesForm.classList.toggle('open');
+document.getElementById('notes-cancel').onclick = ()=>{
+  notesForm.classList.remove('open');
+  document.getElementById('note-title').value='';
+  document.getElementById('note-body').value='';
+};
+document.getElementById('notes-save').onclick = async ()=>{
+  const title = document.getElementById('note-title').value.trim();
+  const body = document.getElementById('note-body').value.trim();
+  if(!title && !body) return;
+  state.notes.unshift({ id: uid(), title: title || 'بدون عنوان', body, createdAt: Date.now() });
+  document.getElementById('note-title').value='';
+  document.getElementById('note-body').value='';
+  notesForm.classList.remove('open');
+  renderNotes();
+  await persist('notes');
+  setStatus('یادداشت ذخیره شد');
+};
+document.getElementById('notes-search').addEventListener('input', renderNotes);
+
+function renderNotes(){
+  const q = document.getElementById('notes-search').value.trim().toLowerCase();
+  const list = document.getElementById('notes-list');
+  const filtered = state.notes.filter(n => !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+  document.getElementById('count-notes').textContent = state.notes.length ? `(${state.notes.length})` : '';
+  if(!filtered.length){
+    list.innerHTML = `<div class="empty"><span class="big">📝</span>${q ? 'چیزی پیدا نشد' : 'هنوز یادداشتی نداری، یکی بساز'}</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(n=>`
+    <div class="card" data-id="${n.id}">
+      <div class="card-top">
+        <div>
+          <p class="card-title">${escapeHtml(n.title)}</p>
+          <div class="card-body">${escapeHtml(n.body)}</div>
+        </div>
+        <button class="icon-btn" onclick="deleteItem('notes','${n.id}')">✕</button>
+      </div>
+      <div class="card-meta"><span class="badge badge-note">${formatDate(n.createdAt)}</span></div>
+    </div>
+  `).join('');
+}
+
+// ---------- TASKS ----------
+const tasksForm = document.getElementById('tasks-form');
+document.getElementById('tasks-add-toggle').onclick = ()=> tasksForm.classList.toggle('open');
+document.getElementById('tasks-cancel').onclick = ()=>{
+  tasksForm.classList.remove('open');
+  document.getElementById('task-title').value='';
+  document.getElementById('task-date').value='';
+  document.getElementById('task-time').value='';
+};
+document.getElementById('tasks-save').onclick = async ()=>{
+  const title = document.getElementById('task-title').value.trim();
+  const date = document.getElementById('task-date').value;
+  const time = document.getElementById('task-time').value;
+  if(!title) return;
+  let due = null;
+  if(date){ due = new Date(date + 'T' + (time || '23:59')).getTime(); }
+  state.tasks.push({ id: uid(), title, due, done:false, createdAt: Date.now() });
+  document.getElementById('task-title').value='';
+  document.getElementById('task-date').value='';
+  document.getElementById('task-time').value='';
+  tasksForm.classList.remove('open');
+  renderTasks();
+  await persist('tasks');
+  setStatus('تسک ذخیره شد');
+};
+
+function googleCalendarLink(title, due){
+  if(!due) return null;
+  const start = new Date(due);
+  const end = new Date(due + 30*60000); // 30 min duration
+  const fmt = (d)=> d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${fmt(start)}/${fmt(end)}`
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function taskBadge(due, done){
+  if(done) return `<span class="badge badge-later">انجام‌شده</span>`;
+  if(!due) return `<span class="badge badge-later">بدون سررسید</span>`;
+  const now = Date.now();
+  const diff = due - now;
+  const oneDay = 86400000;
+  if(diff < 0) return `<span class="badge badge-overdue">سررسید گذشته</span>`;
+  if(diff < oneDay) return `<span class="badge badge-today">امروز</span>`;
+  if(diff < oneDay*3) return `<span class="badge badge-soon">بزودی</span>`;
+  return `<span class="badge badge-later">${formatDate(due)}</span>`;
+}
+
+function renderTasks(){
+  const list = document.getElementById('tasks-list');
+  const sorted = [...state.tasks].sort((a,b)=>{
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    if(!a.due && !b.due) return b.createdAt - a.createdAt;
+    if(!a.due) return 1;
+    if(!b.due) return -1;
+    return a.due - b.due;
+  });
+  const activeCount = state.tasks.filter(t=>!t.done).length;
+  document.getElementById('count-tasks').textContent = activeCount ? `(${activeCount})` : '';
+  if(!sorted.length){
+    list.innerHTML = `<div class="empty"><span class="big">✅</span>هنوز تسکی نداری، یکی اضافه کن</div>`;
+    return;
+  }
+  list.innerHTML = sorted.map(t=>{
+    const calLink = googleCalendarLink(t.title, t.due);
+    return `
+    <div class="card" data-id="${t.id}">
+      <div class="task-row">
+        <button class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</button>
+        <div class="task-body">
+          <p class="card-title task-title ${t.done?'done':''}">${escapeHtml(t.title)}</p>
+          <div class="card-meta">
+            ${taskBadge(t.due, t.done)}
+            ${t.due ? `<span style="color:var(--text-faint); font-size:12px;">${formatDateTime(t.due)}</span>` : ''}
+            ${calLink ? `<a class="badge badge-link" style="text-decoration:none;" href="${calLink}" target="_blank" rel="noopener">+ افزودن به گوگل کلندر</a>` : ''}
+          </div>
+        </div>
+        <button class="icon-btn" onclick="deleteItem('tasks','${t.id}')">✕</button>
+      </div>
+    </div>
+  `;}).join('');
+}
+
+async function toggleTask(id){
+  const t = state.tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.done = !t.done;
+  renderTasks();
+  await persist('tasks');
+}
+
+// ---------- FILES ----------
+const filesForm = document.getElementById('files-form');
+document.getElementById('files-add-toggle').onclick = ()=> filesForm.classList.toggle('open');
+document.getElementById('files-cancel').onclick = ()=>{
+  filesForm.classList.remove('open');
+  document.getElementById('file-title').value='';
+  document.getElementById('file-content').value='';
+};
+document.getElementById('files-save').onclick = async ()=>{
+  const title = document.getElementById('file-title').value.trim();
+  const type = document.getElementById('file-type').value;
+  const content = document.getElementById('file-content').value.trim();
+  if(!title || !content) return;
+  state.files.unshift({ id: uid(), title, type, content, createdAt: Date.now() });
+  document.getElementById('file-title').value='';
+  document.getElementById('file-content').value='';
+  filesForm.classList.remove('open');
+  renderFiles();
+  await persist('files');
+  setStatus('ذخیره شد');
+};
+
+function renderFiles(){
+  const list = document.getElementById('files-list');
+  document.getElementById('count-files').textContent = state.files.length ? `(${state.files.length})` : '';
+  if(!state.files.length){
+    list.innerHTML = `<div class="empty"><span class="big">📎</span>هنوز فایل یا لینکی اضافه نکردی</div>`;
+    return;
+  }
+  list.innerHTML = state.files.map(f=>`
+    <div class="card" data-id="${f.id}">
+      <div class="card-top">
+        <div style="flex:1;">
+          <p class="card-title">${escapeHtml(f.title)}</p>
+          <div class="card-body">${f.type==='link' ? `<a class="file-link" href="${escapeAttr(f.content)}" target="_blank" rel="noopener">${escapeHtml(f.content)}</a>` : escapeHtml(f.content)}</div>
+        </div>
+        <button class="icon-btn" onclick="deleteItem('files','${f.id}')">✕</button>
+      </div>
+      <div class="card-meta">
+        <span class="badge ${f.type==='link'?'badge-link':'badge-note'}">${f.type==='link'?'لینک':'متن'}</span>
+        <span style="color:var(--text-faint); font-size:12px;">${formatDate(f.createdAt)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---------- SHARED ----------
+async function deleteItem(kind, id){
+  state[kind] = state[kind].filter(x=>x.id!==id);
+  if(kind==='notes') renderNotes();
+  if(kind==='tasks') renderTasks();
+  if(kind==='files') renderFiles();
+  await persist(kind);
+  setStatus('حذف شد');
+}
+
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+function formatDate(ts){
+  return new Date(ts).toLocaleDateString('fa-IR');
+}
+function formatDateTime(ts){
+  return new Date(ts).toLocaleString('fa-IR', {dateStyle:'medium', timeStyle:'short'});
+}
+
+function renderAll(){ renderNotes(); renderTasks(); renderFiles(); }
+
+// ---------- BACKUP / RESTORE ----------
+document.getElementById('backup-download').onclick = ()=>{
+  const payload = { notes: state.notes, tasks: state.tasks, files: state.files, exportedAt: Date.now() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `daftar-backup-${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setStatus('فایل پشتیبان دانلود شد');
+};
+
+document.getElementById('backup-upload-btn').onclick = ()=>{
+  document.getElementById('backup-upload').click();
+};
+
+document.getElementById('backup-upload').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev)=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!confirm('بارگذاری این فایل، اطلاعات فعلی را جایگزین می‌کند. ادامه می‌دهی؟')) return;
+      state.notes = Array.isArray(data.notes) ? data.notes : [];
+      state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      state.files = Array.isArray(data.files) ? data.files : [];
+      renderAll();
+      await Promise.all(['notes','tasks','files'].map(k=>persist(k)));
+      setStatus('پشتیبان با موفقیت بارگذاری شد');
+    }catch(err){
+      setStatus('فایل پشتیبان معتبر نیست', true);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+loadAll();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
