@@ -33,7 +33,7 @@
     --radius:14px;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0; overflow-x:hidden; width:100%;}
   body{
     background:
       radial-gradient(circle at 15% 0%, rgba(75,154,140,0.08), transparent 40%),
@@ -80,15 +80,19 @@
     max-width:760px;
     margin:18px auto 0;
     padding:0 20px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
   }
+  .tabs::-webkit-scrollbar{display:none;}
   .tab{
-    flex:1;
+    flex:0 0 auto;
     text-align:center;
-    padding:11px 8px;
+    padding:11px 14px;
     border-radius:10px 10px 0 0;
     background:var(--bg-panel);
     color:var(--text-muted);
-    font-size:14px;
+    font-size:13.5px;
     font-weight:600;
     cursor:pointer;
     border:1px solid var(--line);
@@ -96,6 +100,7 @@
     transition:all .15s ease;
     user-select:none;
     position:relative;
+    white-space:nowrap;
   }
   .tab .count{
     display:inline-block;
@@ -106,6 +111,7 @@
   .tab.active{
     background:var(--bg-card);
     color:var(--gold);
+    box-shadow:0 -2px 10px rgba(201,161,59,0.08);
   }
   .tab.active::after{
     content:"";
@@ -122,9 +128,11 @@
   .panel{
     background:var(--bg-card);
     border:1px solid var(--line);
+    border-top:none;
     border-radius:0 0 var(--radius) var(--radius);
-    padding:18px;
+    padding:20px 18px;
     min-height:200px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
   }
   .section{display:none;}
   .section.active{display:block;}
@@ -201,9 +209,10 @@
   .card{
     background:var(--bg-panel);
     border:1px solid var(--line);
-    border-radius:11px;
-    padding:13px 14px;
-    transition:background .15s ease, border-color .15s ease;
+    border-radius:12px;
+    padding:14px 15px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
   }
   .card:hover{background:var(--bg-card-hover); border-color:var(--teal-soft);}
   .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
@@ -259,11 +268,200 @@
   .status-msg{
     text-align:center; font-size:12px; color:var(--text-faint); padding:8px;
   }
+
+  /* ---- Analysis tab ---- */
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:linear-gradient(160deg, var(--bg-panel), var(--bg-card));
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:16px 12px;
+    text-align:center;
+    min-width:0;
+  }
+  .stat-card .num{
+    font-size:26px;
+    font-weight:800;
+    color:var(--gold);
+    display:block;
+    margin-bottom:4px;
+    letter-spacing:0.3px;
+  }
+  .stat-card .lbl{
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .hist-heading{
+    font-size:13.5px;
+    color:var(--text-muted);
+    font-weight:700;
+    margin:0 0 12px;
+    padding-inline-start:10px;
+    border-inline-start:3px solid var(--teal-soft);
+  }
+  .week-chart{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    align-items:end;
+    gap:4px;
+    height:130px;
+    background:linear-gradient(160deg, var(--bg-panel), var(--bg-card));
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:16px 10px 10px;
+    margin-bottom:24px;
+  }
+  .day-col{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    height:100%;
+    gap:6px;
+  }
+  .day-bar-track{
+    width:100%;
+    max-width:22px;
+    height:100%;
+    display:flex;
+    align-items:flex-end;
+    border-radius:5px;
+    overflow:hidden;
+    background:rgba(255,255,255,0.04);
+  }
+  .day-bar{
+    width:100%;
+    background:linear-gradient(180deg, var(--teal), var(--teal-soft));
+    border-radius:5px 5px 0 0;
+    min-height:2px;
+    transition:height .3s ease;
+  }
+  .day-label{
+    font-size:10.5px;
+    color:var(--text-faint);
+  }
+  .day-count{
+    font-size:10px;
+    color:var(--text-muted);
+  }
+
   ::selection{background:var(--gold-soft); color:#0e1512;}
+
+  /* ---- Calendar tab ---- */
+  .cal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .cal-month-label{
+    font-weight:700;
+    font-size:15px;
+    color:var(--gold);
+  }
+  .cal-nav{
+    font-size:20px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted);
+  }
+  .cal-nav:hover{color:var(--teal); border-color:var(--teal);}
+  .cal-weekdays{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    text-align:center;
+    font-size:11px;
+    color:var(--text-faint);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:3px;
+    margin-bottom:20px;
+  }
+  .cal-day{
+    min-width:0;
+    aspect-ratio:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    font-size:12px;
+    color:var(--text-muted);
+    background:transparent;
+    border:1px solid transparent;
+    cursor:pointer;
+    position:relative;
+    gap:2px;
+    margin:0 auto;
+    width:100%;
+    max-width:40px;
+    transition:background .15s ease, color .15s ease, transform .1s ease;
+  }
+  .cal-day:hover{background:var(--bg-card-hover); border-color:var(--teal-soft);}
+  .cal-day:active{transform:scale(0.92);}
+  .cal-day.empty{visibility:hidden; cursor:default;}
+  .cal-day.today{border-color:var(--gold); color:var(--gold); font-weight:700;}
+  .cal-day.selected{background:linear-gradient(135deg, var(--teal), var(--teal-soft)); color:#0e1512; font-weight:700; border-color:transparent;}
+  .cal-day .dot-row{display:flex; gap:2px; height:4px;}
+  .cal-day .dot{width:3.5px; height:3.5px; border-radius:50%;}
+  .dot-task{background:var(--teal);}
+  .dot-note{background:var(--gold);}
+  .dot-missed{background:var(--danger);}
+  .cal-day.selected .dot-task,
+  .cal-day.selected .dot-note,
+  .cal-day.selected .dot-missed{background:#0e1512;}
+
+  .cal-agenda{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+  }
+  .cal-agenda-title{
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:10px;
+    color:var(--text-primary);
+  }
+  .cal-quick-add{
+    display:flex;
+    gap:6px;
+    margin-bottom:12px;
+  }
+  .cal-quick-add select{flex:0 0 84px;}
+  .cal-quick-add input{flex:1;}
+  .cal-agenda-empty{
+    text-align:center;
+    color:var(--text-faint);
+    font-size:13px;
+    padding:16px 0;
+  }
 
   @media (max-width:480px){
     header h1{font-size:23px;}
-    .tab{font-size:12.5px; padding:10px 4px;}
+    .tab{font-size:12.5px; padding:10px 12px;}
+  }
+  @media (max-width:400px){
+    .form-row > *{min-width:100%;}
+    .cal-quick-add{flex-wrap:wrap;}
+    .cal-quick-add select{flex:1 1 100%;}
+    .cal-quick-add input{flex:1 1 100%;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    header{padding:22px 14px 14px;}
+    main{padding:0 14px 60px;}
+    .tabs{padding:0 14px;}
   }
 </style>
 </head>
@@ -284,6 +482,8 @@
   <div class="tab active" data-tab="notes">یادداشت‌ها <span class="count" id="count-notes"></span></div>
   <div class="tab" data-tab="tasks">تسک‌ها <span class="count" id="count-tasks"></span></div>
   <div class="tab" data-tab="files">فایل‌ها <span class="count" id="count-files"></span></div>
+  <div class="tab" data-tab="history">آنالیز</div>
+  <div class="tab" data-tab="calendar">تقویم</div>
 </div>
 
 <main>
@@ -343,6 +543,28 @@
         </div>
       </div>
       <div class="list" id="files-list"></div>
+    </section>
+
+    <!-- HISTORY / ANALYSIS -->
+    <section class="section" id="section-history">
+      <div class="stats-grid" id="stats-grid"></div>
+      <h3 class="hist-heading">۷ روز اخیر</h3>
+      <div class="week-chart" id="week-chart"></div>
+      <h3 class="hist-heading">کارهای عقب‌افتاده</h3>
+      <div class="list" id="missed-list"></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="section" id="section-calendar">
+      <div class="cal-header">
+        <button class="icon-btn cal-nav" id="cal-prev">‹</button>
+        <span id="cal-month-label" class="cal-month-label"></span>
+        <button class="icon-btn cal-nav" id="cal-next">›</button>
+      </div>
+      <div class="cal-weekdays" id="cal-weekdays"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <div id="cal-agenda" class="cal-agenda"></div>
     </section>
 
     <div class="status-msg" id="status-msg"></div>
@@ -460,6 +682,7 @@ document.getElementById('tasks-save').onclick = async ()=>{
   document.getElementById('task-time').value='';
   tasksForm.classList.remove('open');
   renderTasks();
+  renderHistory();
   await persist('tasks');
   setStatus('تسک ذخیره شد');
 };
@@ -528,7 +751,9 @@ async function toggleTask(id){
   const t = state.tasks.find(x=>x.id===id);
   if(!t) return;
   t.done = !t.done;
+  t.completedAt = t.done ? Date.now() : null;
   renderTasks();
+  renderHistory();
   await persist('tasks');
 }
 
@@ -584,6 +809,7 @@ async function deleteItem(kind, id){
   if(kind==='notes') renderNotes();
   if(kind==='tasks') renderTasks();
   if(kind==='files') renderFiles();
+  renderHistory();
   await persist(kind);
   setStatus('حذف شد');
 }
@@ -599,7 +825,185 @@ function formatDateTime(ts){
   return new Date(ts).toLocaleString('fa-IR', {dateStyle:'medium', timeStyle:'short'});
 }
 
-function renderAll(){ renderNotes(); renderTasks(); renderFiles(); }
+// ---------- CALENDAR ----------
+let calCursor = new Date(); calCursor.setDate(1); calCursor.setHours(0,0,0,0);
+let calSelected = new Date(); calSelected.setHours(0,0,0,0);
+
+document.getElementById('cal-prev').onclick = ()=>{ calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); };
+document.getElementById('cal-next').onclick = ()=>{ calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); };
+
+function dayHasData(dayStart, dayEnd){
+  const tasksDue = state.tasks.filter(t=>t.due && t.due>=dayStart && t.due<dayEnd);
+  const tasksDone = state.tasks.filter(t=>t.completedAt && t.completedAt>=dayStart && t.completedAt<dayEnd);
+  const notesHere = state.notes.filter(n=>{
+    const d = n.targetDate || n.createdAt;
+    return d>=dayStart && d<dayEnd;
+  });
+  const missed = tasksDue.filter(t=>!t.done && t.due < Date.now());
+  return { tasksDue, tasksDone, notesHere, missed };
+}
+
+function renderCalendar(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const monthLabel = calCursor.toLocaleDateString('fa-IR', {year:'numeric', month:'long'});
+  document.getElementById('cal-month-label').textContent = monthLabel;
+
+  const weekdays = ['ش','ی','د','س','چ','پ','ج'];
+  document.getElementById('cal-weekdays').innerHTML = weekdays.map(w=>`<div>${w}</div>`).join('');
+
+  const firstOfMonth = new Date(y, m, 1);
+  // JS getDay: 0=Sun..6=Sat. We want week to start Saturday(6).
+  const startOffset = (firstOfMonth.getDay() + 1) % 7; // Sat->0, Sun->1, ... Fri->6
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+
+  const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+  const todayTs = todayStart.getTime();
+
+  let cells = '';
+  for(let i=0;i<startOffset;i++){ cells += `<div class="cal-day empty"></div>`; }
+  for(let day=1; day<=daysInMonth; day++){
+    const d = new Date(y, m, day);
+    const dayStart = d.getTime();
+    const dayEnd = dayStart + 86400000;
+    const info = dayHasData(dayStart, dayEnd);
+    const isToday = dayStart === todayTs;
+    const isSelected = dayStart === calSelected.getTime();
+    const dots = [
+      info.missed.length ? '<span class="dot dot-missed"></span>' : (info.tasksDue.length || info.tasksDone.length ? '<span class="dot dot-task"></span>' : ''),
+      info.notesHere.length ? '<span class="dot dot-note"></span>' : ''
+    ].filter(Boolean).join('');
+    cells += `<div class="cal-day ${isToday?'today':''} ${isSelected?'selected':''}" data-ts="${dayStart}">
+      <span>${d.toLocaleDateString('fa-IR',{day:'numeric'})}</span>
+      <span class="dot-row">${dots}</span>
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = cells;
+
+  document.querySelectorAll('.cal-day[data-ts]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      calSelected = new Date(parseInt(el.dataset.ts));
+      renderCalendar();
+      renderAgenda();
+    });
+  });
+
+  renderAgenda();
+}
+
+function renderAgenda(){
+  const dayStart = calSelected.getTime();
+  const dayEnd = dayStart + 86400000;
+  const info = dayHasData(dayStart, dayEnd);
+  const label = calSelected.toLocaleDateString('fa-IR', {weekday:'long', day:'numeric', month:'long'});
+
+  let itemsHtml = '';
+  info.tasksDue.forEach(t=>{
+    itemsHtml += `<div class="card"><div class="task-row">
+      <button class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}'); renderCalendar();">${t.done?'✓':''}</button>
+      <div class="task-body"><p class="card-title task-title ${t.done?'done':''}">${escapeHtml(t.title)}</p>
+      <div class="card-meta"><span style="color:var(--text-faint); font-size:12px;">${formatDateTime(t.due)}</span></div></div>
+    </div></div>`;
+  });
+  info.notesHere.forEach(n=>{
+    itemsHtml += `<div class="card"><p class="card-title">${escapeHtml(n.title)}</p><div class="card-body">${escapeHtml(n.body)}</div></div>`;
+  });
+
+  const agendaEl = document.getElementById('cal-agenda');
+  agendaEl.innerHTML = `
+    <div class="cal-agenda-title">${label}</div>
+    <div class="cal-quick-add">
+      <select id="cal-add-type">
+        <option value="note">یادداشت</option>
+        <option value="task">تسک</option>
+      </select>
+      <input type="text" id="cal-add-text" placeholder="برای این روز چی بنویسم؟">
+      <button class="btn btn-primary" id="cal-add-btn" style="padding:10px 14px;">+</button>
+    </div>
+    <div class="list">${itemsHtml || '<div class="cal-agenda-empty">چیزی برای این روز ثبت نشده</div>'}</div>
+  `;
+
+  document.getElementById('cal-add-btn').onclick = async ()=>{
+    const type = document.getElementById('cal-add-type').value;
+    const text = document.getElementById('cal-add-text').value.trim();
+    if(!text) return;
+    if(type === 'note'){
+      state.notes.unshift({ id: uid(), title: text, body:'', createdAt: Date.now(), targetDate: dayStart });
+      await persist('notes');
+    } else {
+      state.tasks.push({ id: uid(), title: text, due: dayStart + 12*3600000, done:false, createdAt: Date.now() });
+      await persist('tasks');
+    }
+    renderCalendar();
+    renderNotes();
+    renderTasks();
+    renderHistory();
+    setStatus('اضافه شد');
+  };
+}
+
+function renderAll(){ renderNotes(); renderTasks(); renderFiles(); renderHistory(); renderCalendar(); }
+
+function renderHistory(){
+  const now = Date.now();
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t=>t.done).length;
+  const missed = state.tasks.filter(t=>!t.done && t.due && t.due < now);
+  const rate = total ? Math.round((done/total)*100) : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><span class="num">${total}</span><span class="lbl">کل تسک‌ها</span></div>
+    <div class="stat-card"><span class="num">${done}</span><span class="lbl">انجام‌شده</span></div>
+    <div class="stat-card"><span class="num">${missed.length}</span><span class="lbl">عقب‌افتاده</span></div>
+    <div class="stat-card"><span class="num">${rate}%</span><span class="lbl">نرخ انجام</span></div>
+  `;
+
+  // last 7 days: count tasks completed each day
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate()-i);
+    days.push(d);
+  }
+  const dayCounts = days.map(d=>{
+    const start = d.getTime();
+    const end = start + 86400000;
+    return state.tasks.filter(t=> t.completedAt && t.completedAt>=start && t.completedAt<end).length;
+  });
+  const maxCount = Math.max(1, ...dayCounts);
+  const weekdayNames = ['ی','د','س','چ','پ','ج','ش'];
+  document.getElementById('week-chart').innerHTML = days.map((d,i)=>{
+    const h = Math.round((dayCounts[i]/maxCount)*100);
+    return `
+      <div class="day-col">
+        <div class="day-count">${dayCounts[i]||''}</div>
+        <div class="day-bar-track"><div class="day-bar" style="height:${dayCounts[i]?h:2}%"></div></div>
+        <div class="day-label">${weekdayNames[d.getDay()]}</div>
+      </div>
+    `;
+  }).join('');
+
+  const missedList = document.getElementById('missed-list');
+  if(!missed.length){
+    missedList.innerHTML = `<div class="empty"><span class="big">🎉</span>هیچ کار عقب‌افتاده‌ای نداری</div>`;
+    return;
+  }
+  const sortedMissed = [...missed].sort((a,b)=>b.due-a.due);
+  missedList.innerHTML = sortedMissed.map(t=>`
+    <div class="card" data-id="${t.id}">
+      <div class="task-row">
+        <button class="task-check" onclick="toggleTask('${t.id}'); "></button>
+        <div class="task-body">
+          <p class="card-title">${escapeHtml(t.title)}</p>
+          <div class="card-meta">
+            <span class="badge badge-overdue">سررسید گذشته</span>
+            <span style="color:var(--text-faint); font-size:12px;">${formatDateTime(t.due)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
 
 // ---------- BACKUP / RESTORE ----------
 document.getElementById('backup-download').onclick = ()=>{
